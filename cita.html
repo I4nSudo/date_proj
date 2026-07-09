@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Para ti</title>
+
+<style>
+  :root{
+    --ink:#0b0e14;
+    --ink-soft:#12161f;
+    --card:#161b26;
+    --ivory:#f3efe4;
+    --gold:#c9a15a;
+    --gold-dim:#8a713c;
+    --muted:#7b8190;
+    --divider:#262b36;
+    --error:#c96a5a;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:'EB Garamond', Georgia, serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .stage{
+    position:relative;
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .grain{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% 20%, rgba(201,161,90,0.07), transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,161,90,0.04), transparent 55%);
+  }
+
+  .mote{
+    position:absolute;
+    width:3px;
+    height:3px;
+    border-radius:50%;
+    background:var(--gold);
+    opacity:0;
+    animation:float 9s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%{ opacity:0; transform:translateY(0); }
+    10%{ opacity:.5; }
+    90%{ opacity:.35; }
+    100%{ opacity:0; transform:translateY(-120px); }
+  }
+
+  /* ================= PANTALLA 1: SELLO ================= */
+  .seal-screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:28px;
+    cursor:pointer;
+    transition:opacity .9s ease, filter .9s ease;
+    z-index:3;
+  }
+  .seal-screen.hidden{
+    opacity:0;
+    filter:blur(6px);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'Cormorant Garamond', serif;
+    letter-spacing:.35em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .seal{
+    width:84px;
+    height:84px;
+    border-radius:50%;
+    border:1px solid var(--gold-dim);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    animation:breathe 4.5s ease-in-out infinite;
+  }
+  .seal::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px solid var(--gold-dim);
+    border-radius:50%;
+    opacity:.5;
+  }
+  .seal-mark{
+    width:8px;
+    height:8px;
+    background:var(--gold);
+    transform:rotate(45deg);
+  }
+  @keyframes breathe{
+    0%,100%{ box-shadow:0 0 0 0 rgba(201,161,90,0.0); }
+    50%{ box-shadow:0 0 24px 2px rgba(201,161,90,0.15); }
+  }
+  .tap-hint{
+    font-size:14px;
+    letter-spacing:.08em;
+    color:var(--muted);
+    font-style:italic;
+  }
+  .to-name{
+    font-family:'Cormorant Garamond', serif;
+    font-size:26px;
+    color:var(--ivory);
+    letter-spacing:.04em;
+  }
+
+  /* ================= PANTALLA 2: CARTA ================= */
+  .letter-wrap{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .letter-wrap.fading{
+    opacity:0;
+    transform:translateY(-16px);
+    pointer-events:none;
+  }
+  .letter-wrap.gone{ display:none; }
+
+  .letter{
+    width:100%;
+    max-width:520px;
+    max-height:86vh;
+    overflow-y:auto;
+    padding:48px 34px 40px;
+    background:linear-gradient(180deg, var(--ink-soft), var(--ink));
+    border:1px solid var(--divider);
+    position:relative;
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity 1s ease, transform 1s ease;
+  }
+  .letter.show{ opacity:1; transform:translateY(0); }
+  .letter::-webkit-scrollbar{ width:0px; }
+
+  .letter-mark{
+    width:36px;
+    height:1px;
+    background:var(--gold);
+    margin:0 auto 28px;
+  }
+  .greeting{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:22px;
+    color:var(--gold);
+    text-align:center;
+    margin-bottom:34px;
+    opacity:0;
+  }
+  .line{
+    font-size:19px;
+    line-height:1.9;
+    text-align:center;
+    color:var(--ivory);
+    opacity:0;
+    transform:translateY(10px);
+    margin-bottom:18px;
+  }
+  .letter.show .greeting{
+    animation:reveal .9s ease forwards;
+    animation-delay:.3s;
+  }
+  .letter.show .line{
+    animation:reveal .9s ease forwards;
+    animation-delay:var(--d);
+  }
+  @keyframes reveal{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .signature-block{
+    margin-top:36px;
+    text-align:center;
+    opacity:0;
+  }
+  .letter.show .signature-block{
+    animation:reveal 1s ease forwards;
+    animation-delay:var(--sig-d);
+  }
+  .sig-divider{
+    width:22px;
+    height:1px;
+    background:var(--gold-dim);
+    margin:0 auto 14px;
+  }
+  .signature{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:20px;
+    color:var(--gold);
+  }
+
+  .cta-block{
+    margin-top:38px;
+    text-align:center;
+    opacity:0;
+  }
+  .letter.show .cta-block{
+    animation:reveal 1s ease forwards;
+    animation-delay:var(--cta-d);
+  }
+  .cta-btn{
+    font-family:'EB Garamond', Georgia, serif;
+    font-size:15px;
+    letter-spacing:.06em;
+    background:rgba(201,161,90,0.1);
+    border:1px solid var(--gold);
+    color:var(--ivory);
+    padding:12px 26px;
+    cursor:pointer;
+    transition:background .25s ease;
+  }
+  .cta-btn:hover{ background:rgba(201,161,90,0.18); }
+
+  /* ================= PANTALLA 3: FORMULARIO DE CITA ================= */
+  .form-wrap{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    opacity:0;
+    transform:translateY(16px);
+    pointer-events:none;
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  .form-wrap.show{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+  .form-wrap.gone{ display:none; }
+
+  .form-card{
+    width:100%;
+    max-width:440px;
+    background:linear-gradient(180deg, var(--card), var(--ink-soft));
+    border:1px solid var(--divider);
+    padding:36px 28px;
+  }
+
+  h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:500;
+    font-size:26px;
+    text-align:center;
+    margin-bottom:26px;
+    color:var(--ivory);
+  }
+
+  .progress{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:30px;
+  }
+  .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--divider);
+    transition:background .3s ease, transform .3s ease;
+  }
+  .dot.active{ background:var(--gold); transform:scale(1.3); }
+
+  .step{ display:none; }
+  .step.active{ display:block; animation:fadeIn .5s ease; }
+  @keyframes fadeIn{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .label{
+    font-size:13px;
+    letter-spacing:.05em;
+    color:var(--muted);
+    margin-bottom:14px;
+    text-align:center;
+  }
+
+  .option{
+    display:block;
+    border:1px solid var(--divider);
+    padding:16px 18px;
+    margin-bottom:12px;
+    cursor:pointer;
+    transition:border-color .25s ease, background .25s ease;
+  }
+  .option:hover{ border-color:var(--gold-dim); }
+  .option input{ display:none; }
+  .option .opt-title{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:19px;
+    color:var(--ivory);
+    margin-bottom:4px;
+  }
+  .option .opt-sub{ font-size:14px; color:var(--muted); }
+  .option.selected{
+    border-color:var(--gold);
+    background:rgba(201,161,90,0.06);
+  }
+
+  .field{ margin-bottom:20px; }
+  .field label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    letter-spacing:.03em;
+    margin-bottom:8px;
+  }
+  .field .optional-tag{
+    font-style:italic;
+    font-size:12px;
+    color:var(--gold-dim);
+  }
+  .field input[type="text"],
+  .field textarea{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--divider);
+    color:var(--ivory);
+    font-family:'EB Garamond', Georgia, serif;
+    font-size:16px;
+    padding:8px 2px;
+    outline:none;
+    resize:none;
+    transition:border-color .25s ease;
+  }
+  .field input[type="text"]:focus,
+  .field textarea:focus{ border-color:var(--gold); }
+
+  .activity-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:10px;
+    margin-top:4px;
+  }
+  .activity-chip{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    border:1px solid var(--divider);
+    padding:14px 6px;
+    cursor:pointer;
+    transition:border-color .25s ease, background .25s ease;
+    text-align:center;
+  }
+  .activity-chip:hover{ border-color:var(--gold-dim); }
+  .activity-chip .emoji{ font-size:24px; line-height:1; }
+  .activity-chip .act-label{
+    font-size:12.5px;
+    color:var(--muted);
+    letter-spacing:.02em;
+  }
+  .activity-chip.selected{
+    border-color:var(--gold);
+    background:rgba(201,161,90,0.06);
+  }
+  .activity-chip.selected .act-label{ color:var(--ivory); }
+
+  .time-picker{
+    display:none;
+    margin-top:6px;
+    margin-bottom:22px;
+    text-align:center;
+    animation:fadeIn .4s ease;
+  }
+  .time-picker.show{ display:block; }
+  .time-picker label{
+    display:block;
+    font-size:13px;
+    letter-spacing:.05em;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  .time-picker input[type="time"]{
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--divider);
+    color:var(--gold);
+    font-family:'Cormorant Garamond', serif;
+    font-size:28px;
+    text-align:center;
+    padding:6px 10px;
+    outline:none;
+    color-scheme:dark;
+    transition:border-color .25s ease;
+  }
+  .time-picker input[type="time"]:focus{ border-color:var(--gold); }
+
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:28px;
+    gap:12px;
+  }
+
+  button{
+    font-family:'EB Garamond', Georgia, serif;
+    font-size:15px;
+    letter-spacing:.04em;
+    background:transparent;
+    border:1px solid var(--gold-dim);
+    color:var(--ivory);
+    padding:11px 22px;
+    cursor:pointer;
+    transition:border-color .25s ease, background .25s ease;
+  }
+  button.primary{
+    border-color:var(--gold);
+    background:rgba(201,161,90,0.1);
+  }
+  button.primary:hover{ background:rgba(201,161,90,0.18); }
+  button.ghost{ border-color:transparent; color:var(--muted); }
+  button.ghost:hover{ color:var(--ivory); }
+  button:disabled{ opacity:.35; cursor:not-allowed; }
+  button.full{ width:100%; }
+
+  .error-msg{
+    color:var(--error);
+    font-size:13px;
+    text-align:center;
+    margin-top:-10px;
+    margin-bottom:16px;
+    display:none;
+  }
+  .error-msg.show{ display:block; }
+
+  .summary{
+    border:1px solid var(--divider);
+    padding:18px;
+    margin-bottom:24px;
+  }
+  .summary-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    padding:6px 0;
+    border-bottom:1px solid var(--divider);
+    gap:12px;
+  }
+  .summary-row:last-child{ border-bottom:none; }
+  .summary-row .k{ color:var(--muted); }
+  .summary-row .v{ color:var(--ivory); text-align:right; }
+
+  .calendar-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:20px;
+  }
+
+  .confirmed-mark{ text-align:center; margin-bottom:18px; }
+  .confirmed-mark .seal-mark{
+    width:10px; height:10px;
+    background:var(--gold);
+    transform:rotate(45deg);
+    margin:0 auto 12px;
+  }
+  .confirmed-mark p{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:18px;
+    color:var(--gold);
+  }
+
+  @media (max-width:420px){
+    .letter{ padding:40px 24px 32px; }
+    .line{ font-size:17px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="grain"></div>
+  <div id="motes"></div>
+
+  <!-- ================= PANTALLA 1: SELLO ================= -->
+  <div class="seal-screen" id="sealScreen">
+    <div class="eyebrow">Piensa en mi, tanto como yo pienso en ti</div>
+
+    <!-- nombre en la pantalla de bienvenida (opcional) -->
+    <div class="to-name">Para ···</div>
+
+    <div class="seal"><div class="seal-mark"></div></div>
+    <div class="tap-hint">toca para abrir</div>
+  </div>
+
+  <!-- ================= PANTALLA 2: CARTA ================= -->
+  <div class="letter-wrap" id="letterWrap">
+    <div class="letter" id="letter">
+      <div class="letter-mark"></div>
+
+      <!-- saludo -->
+      <div class="greeting">Hola ......</div>
+
+      <p class="line" style="--d:0.8s">Linea de texto 1</p>
+      <p class="line" style="--d:1.8s">Linea de texto 2</p>
+
+      <!-- : firma -->
+      <div class="signature-block" style="--sig-d:2.4s">
+        <div class="sig-divider"></div>
+        <div class="signature">— con amor - ···</div>
+      </div>
+
+      <div class="cta-block" style="--cta-d:2.9s">
+        <button class="cta-btn" id="ctaButton">¿Podremos vernos???</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PANTALLA 3: FORMULARIO DE CITA ================= -->
+  <div class="form-wrap" id="formWrap">
+    <div class="form-card">
+      <div class="eyebrow">Un plansito porfa</div>
+      <h1>¿Cuándo nos vemos?</h1>
+
+      <div class="progress">
+        <div class="dot active" data-dot="1"></div>
+        <div class="dot" data-dot="2"></div>
+        <div class="dot" data-dot="3"></div>
+      </div>
+
+      <div class="step active" id="step1">
+        <div class="label">Elige el día</div>
+        <div id="optionsList"></div>
+
+        <div class="time-picker" id="timePicker">
+          <label>¿A qué hora te gustaría?</label>
+          <input type="time" id="horaElegida">
+        </div>
+
+        <div class="error-msg" id="err1">Elige un día y una hora para continuar.</div>
+        <div class="nav-row">
+          <span></span>
+          <button class="primary" id="toStep2">Continuar</button>
+        </div>
+      </div>
+
+      <div class="step" id="step2">
+        <div class="label">Dame detalles</div>
+
+        <div class="field">
+          <label>¿Qué se te antoja hacer? <span class="optional-tag">— opcional</span></label>
+          <div class="activity-grid" id="activityGrid"></div>
+        </div>
+
+        <div class="field">
+          <label>¿Algún detalle que deba considerar? <span class="optional-tag">— opcional</span></label>
+          <input type="text" id="restricciones" placeholder="Alergias, horarios, transporte...">
+        </div>
+
+        <div class="field">
+          <label>¿Algo más que quieras decirme? <span class="optional-tag">— opcional</span></label>
+          <textarea id="comentario" rows="3" placeholder="Escribe aquí..."></textarea>
+        </div>
+
+        <div class="nav-row">
+          <button class="ghost" id="backTo1">Atrás</button>
+          <button class="primary" id="toStep3">Continuar</button>
+        </div>
+      </div>
+
+      <div class="step" id="step3">
+        <div class="confirmed-mark">
+          <div class="seal-mark"></div>
+          <p>Gracias por confirmar .......</p>
+        </div>
+
+        <div class="summary" id="summaryBox"></div>
+
+        <div class="calendar-buttons">
+          <button class="primary full" id="btnGoogle">Agregar a Google Calendar</button>
+          <button class="full" id="btnIcs">Agregar a iCloud Calendar</button>
+          <button class="ghost full" id="btnMail" style="display:none;">Enviarte mis respuestas por correo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+
+<script>
+/* ======================================================================
+   CONFIG — edita solo esta sección para personalizar el formulario
+   ====================================================================== */
+const CONFIG = {
+  eventTitleBase: "Primera date ......",
+  durationHours: 24,
+
+  // 2 o 3 opciones de DÍA que ella podrá elegir (la hora la elige ella
+  // libremente en el formulario). Formato de fecha: "AAAA-MM-DD".
+  opciones: [
+    { label: "Opción 1", date: "2026-07-11", lugar: "Día sugerido 1" },
+    { label: "Opción 2", date: "2026-07-12", lugar: "Día sugerido 2" },
+    { label: "Opción 3", date: "2026-07-18", lugar: "Día sugerido 3" }
+  ],
+
+  // Actividades con emoji del paso 2.
+  actividades: [
+    { emoji: "🍽️", label: "1" },
+    { emoji: "🎬", label: "2" },
+    { emoji: "☕", label: "3" },
+    { emoji: "🚶", label: "4" },
+    { emoji: "🎳", label: "5" },
+    { emoji: "🎁", label: "???" }
+  ],
+
+  // (Opcional) botón extra para que ella te reenvíe sus respuestas por
+  // correo. Déjalo vacío "" si no lo quieres usar.
+  tuCorreo: "",
+
+  // URL de tu formulario de Formspree ("https://formspree.io/f/xxxxxxxx").
+  // Si la defines, en cuanto ella confirme la cita sus respuestas se
+  // envían automáticamente y en silencio a tu correo de Formspree.
+  formspreeUrl: ""
+};
+/* ====================================================================== */
+
+// ---- motas doradas flotantes (ambiente) ----
+const motesContainer = document.getElementById('motes');
+for(let i=0;i<14;i++){
+  const m = document.createElement('div');
+  m.className = 'mote';
+  m.style.left = Math.random()*100 + '%';
+  m.style.bottom = (Math.random()*20) + '%';
+  m.style.animationDelay = (Math.random()*9) + 's';
+  m.style.animationDuration = (7 + Math.random()*5) + 's';
+  motesContainer.appendChild(m);
+}
+
+// ---- pantalla 1 -> pantalla 2 (abrir la carta) ----
+const sealScreen = document.getElementById('sealScreen');
+const letter = document.getElementById('letter');
+const letterWrap = document.getElementById('letterWrap');
+const formWrap = document.getElementById('formWrap');
+
+sealScreen.addEventListener('click', () => {
+  sealScreen.classList.add('hidden');
+  setTimeout(() => letter.classList.add('show'), 250);
+});
+
+// ---- pantalla 2 -> pantalla 3 (ir al formulario) ----
+document.getElementById('ctaButton').addEventListener('click', () => {
+  letterWrap.classList.add('fading');
+  setTimeout(() => {
+    letterWrap.classList.add('gone');
+    formWrap.classList.add('show');
+  }, 700);
+});
+
+// ---- formateo de fecha/hora ----
+const dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+function formatearSoloFecha(dateStr){
+  const [y,m,d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m-1, d);
+  return `${dias[dt.getDay()]} ${dt.getDate()} de ${meses[dt.getMonth()]}`;
+}
+function formatearSoloHora(timeStr){
+  const [hh,mm] = timeStr.split(":").map(Number);
+  let horaTxt = hh % 12 === 0 ? 12 : hh % 12;
+  const ampm = hh < 12 ? "a.m." : "p.m.";
+  return `${horaTxt}:${mm.toString().padStart(2,"0")} ${ampm}`;
+}
+function formatearFechaBonita(dateStr, timeStr){
+  return `${formatearSoloFecha(dateStr)}, ${formatearSoloHora(timeStr)}`;
+}
+function formatoCalendario(dateStr, timeStr, addHours){
+  const [y,m,d] = dateStr.split("-").map(Number);
+  const [hh,mm] = timeStr.split(":").map(Number);
+  const dt = new Date(y, m-1, d, hh, mm);
+  if(addHours) dt.setHours(dt.getHours() + addHours);
+  const pad = n => n.toString().padStart(2,"0");
+  return `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+}
+
+let selectedOption = null;
+let selectedTime = null;
+
+// ---- render de opciones de día (paso 1) ----
+const optionsList = document.getElementById('optionsList');
+const timePicker = document.getElementById('timePicker');
+const horaInput = document.getElementById('horaElegida');
+
+CONFIG.opciones.forEach((op, idx) => {
+  const div = document.createElement('label');
+  div.className = 'option';
+  div.innerHTML = `
+    <input type="radio" name="fecha" value="${idx}">
+    <div class="opt-title">${formatearSoloFecha(op.date)}</div>
+    <div class="opt-sub">${op.lugar}</div>
+  `;
+  div.addEventListener('click', () => {
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    div.classList.add('selected');
+    selectedOption = op;
+    timePicker.classList.add('show');
+    document.getElementById('err1').classList.remove('show');
+  });
+  optionsList.appendChild(div);
+});
+
+horaInput.addEventListener('change', () => {
+  selectedTime = horaInput.value;
+  document.getElementById('err1').classList.remove('show');
+});
+
+// ---- render de actividades (paso 2) ----
+let selectedActivity = null;
+const activityGrid = document.getElementById('activityGrid');
+CONFIG.actividades.forEach((act) => {
+  const chip = document.createElement('div');
+  chip.className = 'activity-chip';
+  chip.innerHTML = `
+    <span class="emoji">${act.emoji}</span>
+    <span class="act-label">${act.label}</span>
+  `;
+  chip.addEventListener('click', () => {
+    const alreadySelected = chip.classList.contains('selected');
+    document.querySelectorAll('.activity-chip').forEach(c => c.classList.remove('selected'));
+    if(alreadySelected){
+      selectedActivity = null;
+    } else {
+      chip.classList.add('selected');
+      selectedActivity = act.label;
+    }
+  });
+  activityGrid.appendChild(chip);
+});
+
+// ---- navegación entre pasos del formulario ----
+function goToStep(n){
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+  document.querySelector(`.dot[data-dot="${n}"]`).classList.add('active');
+}
+
+document.getElementById('toStep2').addEventListener('click', () => {
+  if(!selectedOption || !horaInput.value){
+    document.getElementById('err1').classList.add('show');
+    return;
+  }
+  selectedTime = horaInput.value;
+  goToStep(2);
+});
+
+document.getElementById('backTo1').addEventListener('click', () => goToStep(1));
+
+document.getElementById('toStep3').addEventListener('click', () => {
+  const restricciones = document.getElementById('restricciones').value.trim();
+  const comentario = document.getElementById('comentario').value.trim();
+
+  const box = document.getElementById('summaryBox');
+  box.innerHTML = `
+    <div class="summary-row"><span class="k">Fecha</span><span class="v">${formatearFechaBonita(selectedOption.date, selectedTime)}</span></div>
+    <div class="summary-row"><span class="k">Lugar sugerido</span><span class="v">${selectedOption.lugar}</span></div>
+    ${selectedActivity ? `<div class="summary-row"><span class="k">Plan elegido</span><span class="v">${selectedActivity}</span></div>` : ""}
+    ${restricciones ? `<div class="summary-row"><span class="k">A considerar</span><span class="v">${restricciones}</span></div>` : ""}
+    ${comentario ? `<div class="summary-row"><span class="k">Comentario</span><span class="v">${comentario}</span></div>` : ""}
+  `;
+
+  if(CONFIG.tuCorreo){
+    document.getElementById('btnMail').style.display = 'block';
+  }
+
+  if(CONFIG.formspreeUrl){
+    fetch(CONFIG.formspreeUrl, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new URLSearchParams({
+        Fecha: formatearFechaBonita(selectedOption.date, selectedTime),
+        "Lugar sugerido": selectedOption.lugar,
+        "Plan elegido": selectedActivity || "(no eligió)",
+        "A considerar": restricciones || "(sin comentarios)",
+        Comentario: comentario || "(sin comentarios)"
+      })
+    }).catch(err => console.error('Formspree:', err));
+  }
+
+  goToStep(3);
+});
+
+// ---- botón Google Calendar ----
+document.getElementById('btnGoogle').addEventListener('click', () => {
+  const start = formatoCalendario(selectedOption.date, selectedTime);
+  const end = formatoCalendario(selectedOption.date, selectedTime, CONFIG.durationHours);
+  const comentario = document.getElementById('comentario').value.trim();
+  const detalles = [selectedActivity ? `Plan: ${selectedActivity}` : "", comentario].filter(Boolean).join(" — ");
+
+  const url = new URL('https://calendar.google.com/calendar/render');
+  url.searchParams.set('action', 'TEMPLATE');
+  url.searchParams.set('text', CONFIG.eventTitleBase);
+  url.searchParams.set('dates', `${start}/${end}`);
+  url.searchParams.set('location', selectedOption.lugar);
+  if(detalles) url.searchParams.set('details', detalles);
+
+  window.open(url.toString(), '_blank');
+});
+
+// ---- botón .ics (Apple / iCloud, también funciona en Google) ----
+document.getElementById('btnIcs').addEventListener('click', () => {
+  const start = formatoCalendario(selectedOption.date, selectedTime);
+  const end = formatoCalendario(selectedOption.date, selectedTime, CONFIG.durationHours);
+  const comentario = document.getElementById('comentario').value.trim();
+  const detalles = [selectedActivity ? `Plan: ${selectedActivity}` : "", comentario].filter(Boolean).join(" — ");
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//cita//es",
+    "BEGIN:VEVENT",
+    `DTSTART:${start}`,
+    `DTEND:${end}`,
+    `SUMMARY:${CONFIG.eventTitleBase}`,
+    `LOCATION:${selectedOption.lugar}`,
+    detalles ? `DESCRIPTION:${detalles.replace(/\n/g," ")}` : "",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].filter(Boolean).join("\r\n");
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'cita.ics';
+  link.click();
+});
+
+// ---- botón correo (opcional) ----
+document.getElementById('btnMail').addEventListener('click', () => {
+  const restricciones = document.getElementById('restricciones').value.trim();
+  const comentario = document.getElementById('comentario').value.trim();
+
+  const cuerpo = [
+    `Fecha elegida: ${formatearFechaBonita(selectedOption.date, selectedTime)}`,
+    selectedActivity ? `Plan elegido: ${selectedActivity}` : "",
+    restricciones ? `A considerar: ${restricciones}` : "",
+    comentario ? `Comentario: ${comentario}` : ""
+  ].filter(Boolean).join("\n");
+
+  window.location.href = `mailto:${CONFIG.tuCorreo}?subject=${encodeURIComponent('Confirmé nuestra cita')}&body=${encodeURIComponent(cuerpo)}`;
+});
+</script>
+
+</body>
+</html>
